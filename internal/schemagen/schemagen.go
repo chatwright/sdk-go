@@ -38,7 +38,9 @@
 package schemagen
 
 import (
-	"encoding/json"
+	jsonv1 "encoding/json"
+	"encoding/json/jsontext"
+	"encoding/json/v2"
 	"fmt"
 	"reflect"
 	"strings"
@@ -100,7 +102,7 @@ func Generate() (*jsonschema.Schema, error) {
 // committed schema file is reviewable in a PR diff like any other artefact
 // in this repository.
 func Marshal(schema *jsonschema.Schema) ([]byte, error) {
-	data, err := json.MarshalIndent(schema, "", "  ")
+	data, err := json.Marshal(schema, jsonv1.DefaultOptionsV1(), jsontext.WithIndent("  "))
 	if err != nil {
 		return nil, fmt.Errorf("schemagen: encode schema: %w", err)
 	}

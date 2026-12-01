@@ -1,7 +1,9 @@
 package sdk
 
 import (
-	"encoding/json"
+	jsonv1 "encoding/json"
+	"encoding/json/jsontext"
+	"encoding/json/v2"
 	"errors"
 	"fmt"
 	"io"
@@ -42,7 +44,7 @@ var ErrMissingAIGoalSection = errors.New("bundle: ai-goal part missing its aiGoa
 // whatever order the caller assembled them in (each field's own doc comment
 // states what that order is expected to be).
 func Write(w io.Writer, b Bundle) error {
-	encoded, err := json.MarshalIndent(b, "", "  ")
+	encoded, err := json.Marshal(b, jsonv1.DefaultOptionsV1(), jsontext.WithIndent("  "))
 	if err != nil {
 		return fmt.Errorf("bundle: encode bundle: %w", err)
 	}
@@ -77,7 +79,7 @@ func Read(r io.Reader) (Bundle, error) {
 	var probe struct {
 		Format string `json:"format"`
 	}
-	if err := json.Unmarshal(data, &probe); err != nil {
+	if err := json.Unmarshal(data, &probe, jsonv1.DefaultOptionsV1()); err != nil {
 		return Bundle{}, fmt.Errorf("bundle: decode bundle: %w", err)
 	}
 	if probe.Format != FormatV1 {
@@ -85,7 +87,7 @@ func Read(r io.Reader) (Bundle, error) {
 	}
 
 	var b Bundle
-	if err := json.Unmarshal(data, &b); err != nil {
+	if err := json.Unmarshal(data, &b, jsonv1.DefaultOptionsV1()); err != nil {
 		return Bundle{}, fmt.Errorf("bundle: decode bundle: %w", err)
 	}
 
